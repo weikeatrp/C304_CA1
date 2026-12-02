@@ -6,7 +6,7 @@ import './claims.css';
 export default function Navbar({ page, onNavigate, user, onUserChange }) {
   return (
     <header className="navbar">
-      <h2>Reclaim.</h2>
+      <h2>Reclaim</h2>
       <nav>
         <button className={page === 'browse' ? 'active' : ''} onClick={() => onNavigate('browse')}>Browse</button>
         <button className={page === 'report' ? 'active' : ''} onClick={() => onNavigate('report')}>Report item</button>

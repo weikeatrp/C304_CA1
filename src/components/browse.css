@@ -1,0 +1,11 @@
+/* Student 1: browse, filters, cards and matches. */
+.item-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.item-grid .panel {
+  flex: 1 1 240px;
+  margin: 0;
+}

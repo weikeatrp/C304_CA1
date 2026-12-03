@@ -32,6 +32,15 @@ export default function App() {
     setSelectedId(null);
   }
 
+  function resetDemo() {
+    if (window.confirm("Reset all demo data?")) {
+      setReports(initialReports);
+      setClaims(initialClaims);
+      setUserId("u1");
+      navigate("browse");
+    }
+  }
+
   return (
     <div>
       <Navbar
@@ -39,6 +48,8 @@ export default function App() {
         onNavigate={navigate}
         user={user}
         onUserChange={switchUser}
+        reports={reports}
+        claims={claims}
       />
 
       <main className="container">
@@ -96,7 +107,11 @@ export default function App() {
         />
       )}
 
-      <footer>Reclaim · Campus Lost &amp; Found · C304 CA1</footer>
+      <footer>
+        Reclaim · Campus Lost &amp; Found · C304 CA1
+        <p>Fictional demo data only.</p>
+        <button className="secondary" onClick={resetDemo}>Reset demo</button>
+      </footer>
     </div>
   );
 }

@@ -1,11 +1,107 @@
-/* Student 1: browse, filters, cards and matches. */
-.item-grid {
+/* Page */
+
+.item-board {
+  padding: 20px;
+}
+
+.item-board h2 {
+  margin-bottom: 20px;
+  color: #1f2937;
+}
+
+/* Search & Filter */
+
+.search-filter {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  margin-bottom: 25px;
 }
 
-.item-grid .panel {
-  flex: 1 1 240px;
-  margin: 0;
+.search-filter input,
+.search-filter select {
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  min-width: 180px;
+}
+
+/* Item Grid */
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+/* Item Card */
+
+.item-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+.item-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.item-card h3 {
+  margin-bottom: 10px;
+  color: #111827;
+}
+
+.item-card p {
+  margin: 6px 0;
+  color: #4b5563;
+}
+
+/* Status Colours */
+
+.status-open {
+  color: green;
+  font-weight: bold;
+}
+
+.status-pending {
+  color: orange;
+  font-weight: bold;
+}
+
+.status-returned {
+  color: gray;
+  font-weight: bold;
+}
+
+.status-approved {
+  color: blue;
+  font-weight: bold;
+}
+
+/* Match Suggestions */
+
+.matches {
+  margin-top: 40px;
+}
+
+.match-card {
+  background: #f8fafc;
+  border-left: 5px solid #2563eb;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+}
+
+.match-card h4 {
+  margin-bottom: 5px;
+}
+
+.no-results {
+  text-align: center;
+  padding: 30px;
+  color: #6b7280;
 }

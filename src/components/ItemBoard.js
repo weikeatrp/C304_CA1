@@ -1,20 +1,104 @@
-import ItemCard from './ItemCard';
-import SearchFilter from './SearchFilter';
-import './browse.css';
+import { useState } from "react";
 
-// Student 1: TODO add useState for filters, filter reports, sort and handle empty results.
-export default function ItemBoard({ reports, onSelect, onReport }) {
+import ItemCard from "./ItemCard";
+import SearchFilter from "./SearchFilter";
+import MatchSuggestions from "./MatchSuggestions";
+import "./browse.css";
+
+import "./browse.css";
+
+export default function ItemBoard({
+  reports,
+  onSelect
+}) {
+
+  const [search, setSearch] =
+    useState("");
+
+  const [category, setCategory] =
+    useState("All");
+
+  const [location, setLocation] =
+    useState("All");
+
+  const [status, setStatus] =
+    useState("All");
+
+  const filteredReports =
+    reports.filter((report) => {
+
+      const searchMatch =
+        report.name
+          .toLowerCase()
+          .includes(
+            search.toLowerCase()
+          );
+
+      const [sortOrder, setSortOrder] =
+        useState("newest");
+
+      const categoryMatch =
+        category === "All" ||
+        report.category === category;
+
+      const locationMatch =
+        location === "All" ||
+        report.location === location;
+
+      const statusMatch =
+        status === "All" ||
+        report.status === status;
+
+      return (
+        searchMatch &&
+        categoryMatch &&
+        locationMatch &&
+        statusMatch
+      );
+    });
+
   return (
-    <section>
-      <h1>Campus lost &amp; found</h1>
-      <p>Browse items reported by students and staff.</p>
-      <button onClick={onReport}>Report an item</button>
-      <SearchFilter />
-      <div className="item-grid">
-        {reports.map((item) => (
-          <ItemCard key={item.id} item={item} onSelect={onSelect} />
-        ))}
-      </div>
-    </section>
+    <div>
+
+      <h2>
+        Browse Lost & Found Items
+      </h2>
+
+      <SearchFilter
+        search={search}
+        setSearch={setSearch}
+        category={category}
+        setCategory={setCategory}
+        location={location}
+        setLocation={setLocation}
+        status={status}
+        setStatus={setStatus}
+      />
+
+      {filteredReports.length === 0 ? (
+        <p>
+          No items match your filters.
+        </p>
+      ) : (
+        <div className="item-grid">
+
+          {filteredReports.map(
+            (report) => (
+              <ItemCard
+                key={report.id}
+                item={report}
+                onSelect={onSelect}
+              />
+            )
+          )}
+
+        </div>
+      )}
+
+      <MatchSuggestions
+        reports={reports}
+      />
+
+    </div>
   );
 }

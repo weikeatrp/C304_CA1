@@ -1,7 +1,7 @@
 import {
   categories,
-  statuses,
-  locations
+  locations,
+  statuses
 } from "../data/mockData";
 
 export default function SearchFilter({
@@ -13,10 +13,11 @@ export default function SearchFilter({
   setLocation,
   status,
   setStatus,
+  sortOrder,
+  setSortOrder,
 }) {
   return (
     <div className="search-filter">
-
       <input
         type="text"
         placeholder="Search item..."
@@ -36,12 +37,12 @@ export default function SearchFilter({
           All Categories
         </option>
 
-        {categories.map(cat => (
+        {categories.map((item) => (
           <option
-            key={cat}
-            value={cat}
+            key={item}
+            value={item}
           >
-            {cat}
+            {item}
           </option>
         ))}
       </select>
@@ -56,12 +57,12 @@ export default function SearchFilter({
           All Locations
         </option>
 
-        {locations.map(loc => (
+        {locations.map((item) => (
           <option
-            key={loc}
-            value={loc}
+            key={item}
+            value={item}
           >
-            {loc}
+            {item}
           </option>
         ))}
       </select>
@@ -76,16 +77,30 @@ export default function SearchFilter({
           All Status
         </option>
 
-        {statuses.map(stat => (
+        {statuses.map((item) => (
           <option
-            key={stat}
-            value={stat}
+            key={item}
+            value={item}
           >
-            {stat}
+            {item}
           </option>
         ))}
       </select>
 
+      <select
+        value={sortOrder}
+        onChange={(e) =>
+          setSortOrder(e.target.value)
+        }
+      >
+        <option value="newest">
+          Newest First
+        </option>
+
+        <option value="oldest">
+          Oldest First
+        </option>
+      </select>
     </div>
   );
 }

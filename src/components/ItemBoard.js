@@ -3,7 +3,6 @@ import { useState } from "react";
 import ItemCard from "./ItemCard";
 import SearchFilter from "./SearchFilter";
 import MatchSuggestions from "./MatchSuggestions";
-import "./browse.css";
 
 import "./browse.css";
 
@@ -11,9 +10,7 @@ export default function ItemBoard({
   reports,
   onSelect
 }) {
-
-  const [search, setSearch] =
-    useState("");
+  const [search, setSearch] = useState("");
 
   const [category, setCategory] =
     useState("All");
@@ -24,18 +21,17 @@ export default function ItemBoard({
   const [status, setStatus] =
     useState("All");
 
-  const filteredReports =
-    reports.filter((report) => {
+  const [sortOrder, setSortOrder] =
+    useState("newest");
 
+  const filteredReports = reports
+    .filter((report) => {
       const searchMatch =
         report.name
           .toLowerCase()
           .includes(
             search.toLowerCase()
           );
-
-      const [sortOrder, setSortOrder] =
-        useState("newest");
 
       const categoryMatch =
         category === "All" ||
@@ -55,11 +51,23 @@ export default function ItemBoard({
         locationMatch &&
         statusMatch
       );
+    })
+    .sort((a, b) => {
+      if (sortOrder === "newest") {
+        return (
+          new Date(b.date) -
+          new Date(a.date)
+        );
+      }
+
+      return (
+        new Date(a.date) -
+        new Date(b.date)
+      );
     });
 
   return (
-    <div>
-
+    <div className="item-board">
       <h2>
         Browse Lost & Found Items
       </h2>
@@ -73,15 +81,16 @@ export default function ItemBoard({
         setLocation={setLocation}
         status={status}
         setStatus={setStatus}
+        sortOrder={sortOrder}
+        setSortOrder={setSortOrder}
       />
 
       {filteredReports.length === 0 ? (
-        <p>
+        <p className="no-results">
           No items match your filters.
         </p>
       ) : (
         <div className="item-grid">
-
           {filteredReports.map(
             (report) => (
               <ItemCard
@@ -91,14 +100,12 @@ export default function ItemBoard({
               />
             )
           )}
-
         </div>
       )}
 
       <MatchSuggestions
         reports={reports}
       />
-
     </div>
   );
 }

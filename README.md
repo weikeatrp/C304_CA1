@@ -3,11 +3,11 @@
 ## 1. Team members
 
 
-| Member    | Name | Student ID | GitHub username | Responsibility                                |
-| --------- | ---- | ---------- | --------------- | --------------------------------------------- |
-| Student 1 | Kyler| 25026679   | asdgjhajsd      | Browse board and item matching                |
-| Student 2 |      | 25005860   |                 | Item reporting and report management          |
-| Student 3 |      |            |                 | Item details, navigation and claim management |
+| Member    | Name     | Student ID | GitHub username | Responsibility                                |
+| --------- | -------- | ---------- | --------------- | --------------------------------------------- |
+| Student 1 | Kyler    | 25026679   | asdgjhajsd      | Browse board and item matching                |
+| Student 2 | Ally     | 25005860   | azhh28          | Item reporting and report management          |
+| Student 3 | Wei Keat | 25031451   | weikeatrp       | Item details, navigation and claim management |
 
 ## 2. Setup and run instructions
 
@@ -66,16 +66,16 @@ A responsive website allows users to report and search for belongings using phon
 ## 4. Feature list and page navigation
 
 
-| Page / view       | Features                                                                                    | Owner |
-| ----------------- | ------------------------------------------------------------------------------------------- | ----- |
-| Browse            | Item cards, keyword search, filters, sorting, empty states                                  |  Kyler|
-| Suggested matches | Rule based comparison of lost and found reports using item characteristics                  |  Kyler|
-| Report Item       | Structured Lost/Found form, input validation, image preview and feedback                    |       |
-| My Reports        | View, edit and delete eligible personal reports                                             |       |
-| Item Detail Modal | Item information, available actions, private verification details for authorised mock users |       |
-| Claim Form        | Ownership evidence, last seen information and optional linked lost report                   |       |
-| Claims            | My Claims, Claims to Review, approval/rejection, return confirmation and status history     |       |
-| Navbar            | Navigation between views and simulated user switching                                       |       |
+| Page / view       | Features                                                                                    | Owner    |
+| ----------------- | ------------------------------------------------------------------------------------------- | -------- |
+| Browse            | Item cards, keyword search, filters, sorting, empty states                                  | Kyler    |
+| Suggested matches | Rule based comparison of lost and found reports using item characteristics                  | Kyler    |
+| Report Item       | Structured Lost/Found form, input validation, image preview and feedback                    | Ally     |
+| My Reports        | View, edit and delete eligible personal reports                                             | Ally     |
+| Item Detail Modal | Item information, available actions, private verification details for authorised mock users | Wei Keat |
+| Claim Form        | Ownership evidence, last seen information and optional linked lost report                   | Wei Keat |
+| Claims            | My Claims, Claims to Review, approval/rejection, return confirmation and status history     | Wei Keat |
+| Navbar            | Navigation between views and simulated user switching                                       | Wei Keat |
 
 ### Page/navigation flow
 
@@ -252,9 +252,9 @@ Kyler Beh
 
 ### Student 2 — Item Reporting & Report Management
 
-**Name:** 
+**Name:** Ally
 
-**Student ID:** 
+**Student ID:** 25005860
 
 **Responsibilities:**
 
@@ -269,13 +269,13 @@ Kyler Beh
 * `MyReports.js`
 * `reports.css`
 
-**Improvement notes:** 
+**Improvement notes:** After integration testing and code review, I standardised the report schema (`Lost`/`Found`type values,`colour`property, and shared dropdown options from`mockData.js`), added conditional private verification details and collection contact fields for Found reports to support Student 3's claim workflow, and enforced lifecycle locks in `MyReports.js` so reports with active claims or linked lost reports cannot be edited, deleted, or manually marked as recovered.
 
 ### Student 3 — Item Details & Claim Management
 
-**Name:**
+**Name:** Wei Keat
 
-**Student ID:**
+**Student ID:** 25031451
 
 **Responsibilities:**
 
@@ -292,7 +292,7 @@ Kyler Beh
 * `ClaimManagement.js`
 * `claims.css`
 
-**Improvement notes:**
+**Improvement notes:** After code review, I improved the claim validation to prevent duplicate claims and users from claiming their own reported items. I also added permission checks to ensure that only the finder or staff can approve, reject or confirm the return of an item. The claim status and report status are updated together to maintain consistency across the application. When a return is confirmed, the linked lost report is also marked as Returned if eligible. These improvements help prevent invalid actions and ensure a more reliable claim process.
 
 ### Shared Responsibilities
 
@@ -307,9 +307,9 @@ All team members contributed to project planning, code integration, application 
 
 | Student   | GitHub username | Commit count |
 | --------- | --------------- | ------------ |
-| Student 1 | asdgjhajsd      |  4           |
-| Student 2 |                 |              |
-| Student 3 |                 |              |
+| Student 1 | asdgjhajsd      | 6            |
+| Student 2 | azhh28          | 10           |
+| Student 3 | weikeatrp       | 6            |
 
 ## 10. Screenshots of core application features
 
@@ -319,13 +319,21 @@ All team members contributed to project planning, code integration, application 
 
 #### Browse board
 
+![Browse Board](screenshots/browse.jpg)
+
 Displays available lost and found reports using reusable item cards.
 
 #### Search and filtering
 
+
+![Search and filtering](screenshots/search-filter.jpg)
+
 Demonstrates narrowing down the report list based on user input.
 
 #### Suggested matches
+
+![Suggested matches](screenshots/suggested-matches.jpg)
+
 
 Displays potentially related lost and found reports. Suggestions are not proof of ownership.
 
@@ -333,13 +341,22 @@ Displays potentially related lost and found reports. Suggestions are not proof o
 
 #### Report item
 
+![Report form](screenshots/reportform.png)
+
+
 Demonstrates structured item reporting.
 
 #### Form validation
 
+![Form validation](screenshots/formvalidation.png)
+
+
 Demonstrates feedback when required information is missing or invalid.
 
 #### My Reports
+
+![My reports](screenshots/myreports.png)
+
 
 Demonstrates management of personal item reports.
 
@@ -347,16 +364,28 @@ Demonstrates management of personal item reports.
 
 #### Item details
 
+![Item details](screenshots/item-details.png)
+
+
 Displays selected item information and actions available to the current mock user.
 
 #### Ownership claim form
+
+![Claim form](screenshots/claim-form.png)
+
 
 Allows an eligible user to submit ownership evidence.
 
 #### Claim review
 
+![Claim review](screenshots/claim-review.png)
+
+
 Demonstrates manual comparison of private item details with claimant evidence and approval/rejection actions.
 
 #### Completed return
+
+![Completed return](screenshots/completed-return.png)
+
 
 Demonstrates status updates after the reviewer confirms physical return.

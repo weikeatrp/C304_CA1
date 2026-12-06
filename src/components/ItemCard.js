@@ -1,8 +1,10 @@
 export default function ItemCard({ item, onSelect }) {
   return (
     <article className="item-card">
-      {item.image && (
+      {item.image ? (
         <img className="card-image" src={item.image} alt={item.name} />
+      ) : (
+        <div className="card-image-placeholder">No Image Available</div>
       )}
 
       <h3>{item.name}</h3>

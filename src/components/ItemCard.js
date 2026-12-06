@@ -1,22 +1,23 @@
 export default function ItemCard({ item, onSelect }) {
   return (
-    <div
-      className="item-card"
-      onClick={() => onSelect(item.id)}
-    >
+    <article className="item-card">
+      {item.image && (
+        <img className="card-image" src={item.image} alt={item.name} />
+      )}
+
       <h3>{item.name}</h3>
 
+      <p><strong>{item.type}</strong></p>
+      <p>Category: {item.category}</p>
+      <p>Colour: {item.colour}</p>
+      <p>Location: {item.location}</p>
+      <p>Date: {item.date}</p>
+
       <p>
-        <strong>{item.type}</strong>
+        Status: <span className={"status-" + item.status.toLowerCase().replace(/\s+/g, "-")}>{item.status}</span>
       </p>
 
-      <p>{item.category}</p>
-
-      <p>{item.colour}</p>
-
-      <p>{item.location}</p>
-
-      <p>{item.status}</p>
-    </div>
+      <button type="button" className="secondary" onClick={() => onSelect(item.id)}>View Details</button>
+    </article>
   );
 }

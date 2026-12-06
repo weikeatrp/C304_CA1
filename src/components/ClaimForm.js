@@ -1,25 +1,106 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-// Student 3: TODO collect evidence and last-seen details, validate the form,
-// prevent duplicate/self claims, append a claim and change the item status.
 export default function ClaimForm({ item, reports, setReports, claims, setClaims, user, onDone, onCancel }) {
-  const [evidence, setEvidence] = useState('');
+  const [evidence, setEvidence] = useState("");
+  const [lastSeen, setLastSeen] = useState("");
+  const [linkedReportId, setLinkedReportId] = useState("");
+  const [error, setError] = useState("");
+
+  const myLostReports = reports.filter((report) => {
+    const hasActiveClaim = claims.some((claim) =>
+      claim.linkedReportId === report.id &&
+      (claim.status === "Pending" || claim.status === "Approved")
+    );
+
+    return (
+      report.reporterId === user.id &&
+      report.type === "Lost" &&
+      report.status === "Open" &&
+      report.category === item.category &&
+      !hasActiveClaim
+    );
+  });
 
   function handleSubmit(e) {
     e.preventDefault();
-    // TODO: use setClaims and setReports, then call onDone().
+
+    if (!evidence.trim() || !lastSeen.trim()) {
+      setError("Please fill in all required fields.");
+      return;
+    }
+
+    const activeClaim = claims.some((claim) =>
+      claim.reportId === item.id &&
+      (claim.status === "Pending" || claim.status === "Approved")
+    );
+
+    if (
+      item.type !== "Found" ||
+      item.status !== "Open" ||
+      item.reporterId === user.id ||
+      user.role === "Staff" ||
+      activeClaim
+    ) {
+      setError("This item is not available to claim.");
+      return;
+    }
+
+    if (linkedReportId && !myLostReports.some((report) => report.id === linkedReportId)) {
+      setError("Please select a valid lost report.");
+      return;
+    }
+
+    const newClaim = {
+      id: "c" + Date.now(),
+      reportId: item.id,
+      claimantId: user.id,
+      evidence: evidence.trim(),
+      lastSeen: lastSeen.trim(),
+      linkedReportId,
+      status: "Pending",
+      date: new Date().toLocaleDateString("sv-SE")
+    };
+
+    setClaims((prev) => [...prev, newClaim]);
+
+    setReports((prev) =>
+      prev.map((report) =>
+        report.id === item.id ? { ...report, status: "Pending Claim" } : report
+      )
+    );
+
+    onDone();
   }
 
   return (
-    <form className="panel claim-form" onSubmit={handleSubmit}>
-      <h3>Prove ownership</h3>
+    <form className="panel claim-form" onSubmit={handleSubmit} noValidate>
+      <h3>Prove Ownership</h3>
+      <p>The finder or campus staff will review your ownership evidence.</p>
+
       <label>
-        Describe a unique feature of the item
-        <textarea value={evidence} onChange={(e) => setEvidence(e.target.value)} />
+        Describe a unique feature of the item *
+        <textarea rows="3" value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Describe any unique markings or features" required />
       </label>
-      <p className="todo">Student 3: complete the claim form and submit logic.</p>
-      <button type="button" onClick={onCancel}>Cancel</button>
-      <button type="submit" disabled>Submit claim (TODO)</button>
+
+      <label>
+        When and where did you last have the item? *
+        <textarea rows="2" value={lastSeen} onChange={(e) => setLastSeen(e.target.value)} placeholder="Enter the last known location and time" required />
+      </label>
+
+      <label>
+        Link your lost report (optional)
+        <select value={linkedReportId} onChange={(e) => setLinkedReportId(e.target.value)}>
+          <option value="">No linked report</option>
+          {myLostReports.map((report) => (
+            <option key={report.id} value={report.id}>{report.name} - {report.date}</option>
+          ))}
+        </select>
+      </label>
+
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
+      <button type="submit">Submit Claim</button>
     </form>
   );
 }

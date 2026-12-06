@@ -1,4 +1,270 @@
-/* Student 2: report form, image preview and my reports. */
 .report-form {
   max-width: 600px;
+  margin: 20px auto;
+  padding: 24px;
+  background: white;
+  border: 1px solid #dce5e7;
+  border-radius: 12px;
+}
+
+.report-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+
+.report-form input, .report-form select, .report-form textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ccd9dc;
+  border-radius: 7px;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+.report-form input:focus, .report-form select:focus, .report-form textarea:focus {
+  outline: 2px solid #b6dddd;
+  border-color: #075b63;
+}
+
+.report-form small {
+  color: #64748b;
+  font-weight: normal;
+  font-size: 13px;
+}
+
+.report-form .field-error {
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.report-page .form-error-banner {
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.verification-fields {
+  padding: 18px;
+  background: #f3f9f9;
+  border: 1px solid #dce5e7;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.verification-fields h3 {
+  margin: 0 0 16px;
+  color: #075b63;
+}
+
+.image-preview-field {
+  margin: 20px 0;
+}
+
+.preview-box {
+  border: 1px solid #dce5e7;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+
+.preview-thumbnail {
+  width: 100%;
+  max-height: 250px;
+  object-fit: contain;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.preview-placeholder {
+  padding: 30px;
+  margin-top: 12px;
+  background: #f1f5f5;
+  text-align: center;
+  color: #64748b;
+  border-radius: 8px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.form-actions button, .my-reports-section button, .preview-box button {
+  padding: 10px 16px;
+  border: 1px solid #ccd9dc;
+  background: white;
+  color: #173b40;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.form-actions button[type="submit"], .my-reports-section .btn-primary {
+  background: #075b63;
+  color: white;
+  border-color: #075b63;
+}
+
+.form-actions button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.my-reports-section {
+  max-width: 1100px;
+  margin: auto;
+  padding: 24px;
+}
+
+.my-reports-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.my-reports-header h1 {
+  margin-bottom: 8px;
+}
+
+.reports-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.my-reports-section .report-card {
+  padding: 20px;
+  border: 1px solid #dce5e7;
+  background: white;
+  border-radius: 10px;
+}
+
+.report-card-main {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.report-card-main h3 {
+  color: #173b40;
+  margin-top: 0;
+}
+
+.report-card-main p {
+  margin: 8px 0;
+}
+
+.report-card-image {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.report-meta {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.report-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.my-reports-section .btn-danger, .my-reports-section .btn-danger-outline {
+  color: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.my-reports-section .btn-danger:hover, .my-reports-section .btn-danger-outline:hover {
+  background: #fee2e2;
+}
+
+.my-reports-section .btn-recovered {
+  color: #166534;
+  border-color: #166534;
+}
+
+.locked-hint {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.confirm-inline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.my-reports-section .feedback-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.my-reports-section .feedback-banner.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.my-reports-section .feedback-banner.error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.my-reports-section .empty-state {
+  padding: 35px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .report-form {
+    padding: 16px;
+  }
+
+  .my-reports-section {
+    padding: 12px;
+  }
+
+  .my-reports-header, .form-actions, .report-card-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .report-card-image {
+    width: 100%;
+    height: 180px;
+  }
+
+  .report-card-actions button {
+    flex: 1;
+  }
+
+}
+
+.report-form .preview-placeholder button {
+  margin-top: 10px;
+}
+
+.my-reports-section .report-meta .tag {
+  margin-right: 6px;
+}
+
+.my-reports-section .report-card-main {
+  overflow-wrap: anywhere;
 }

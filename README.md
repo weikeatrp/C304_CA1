@@ -68,10 +68,10 @@ A responsive website allows users to report and search for belongings using phon
 
 | Page / view       | Features                                                                                    | Owner |
 | ----------------- | ------------------------------------------------------------------------------------------- | ----- |
-| Browse            | Item cards, keyword search, filters, sorting, empty states                                  |       |
-| Suggested matches | Rule based comparison of lost and found reports using item characteristics                  |       |
-| Report Item       | Structured Lost/Found form, input validation, image preview and feedback                    | Ally  |
-| My Reports        | View, edit and delete eligible personal reports                                             | Ally  |
+| Browse            | Item cards, keyword search, filters, sorting, empty states                                  |  Kyler|
+| Suggested matches | Rule based comparison of lost and found reports using item characteristics                  |  Kyler|
+| Report Item       | Structured Lost/Found form, input validation, image preview and feedback                    |       |
+| My Reports        | View, edit and delete eligible personal reports                                             |       |
 | Item Detail Modal | Item information, available actions, private verification details for authorised mock users |       |
 | Claim Form        | Ownership evidence, last seen information and optional linked lost report                   |       |
 | Claims            | My Claims, Claims to Review, approval/rejection, return confirmation and status history     |       |
@@ -248,7 +248,7 @@ Kyler Beh
 * `MatchSuggestions.js`
 * `browse.css`
 
-**Improvement notes:**
+**Improvement notes:** Initially, the browse page only displayed all reports without advanced filtering. After testing, it became difficult to locate specific items when multiple reports were present. To improve usability, category, location, and status filters were added together with keyword searching and date sorting. This allows users to find relevant reports more quickly and efficiently.
 
 ### Student 2 — Item Reporting & Report Management
 
@@ -269,7 +269,7 @@ Kyler Beh
 * `MyReports.js`
 * `reports.css`
 
-**Improvement notes:** After integration testing and code review, I standardised the report schema (`Lost`/`Found`type values,`colour`property, and shared dropdown options from`mockData.js`), added conditional private verification details and collection contact fields for Found reports to support Student 3's claim workflow, and enforced lifecycle locks in `MyReports.js` so reports with active claims or linked lost reports cannot be edited, deleted, or manually marked as recovered.
+**Improvement notes:** 
 
 ### Student 3 — Item Details & Claim Management
 

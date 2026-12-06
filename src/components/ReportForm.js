@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ImagePreview from './ImagePreview';
 import './reports.css';
 
+// STEP 1: Define fixed dropdown options so users enter consistent, searchable data
 const CATEGORIES = [
   'Electronics',
   'Wallet & Cards',
@@ -24,6 +25,7 @@ const CAMPUS_LOCATIONS = [
   'Campus Bus Stop',
 ];
 
+// STEP 2: Helper function to get today's date in YYYY-MM-DD format for date validation
 function getTodayDate() {
   const today = new Date();
   const yyyy = today.getFullYear();
@@ -33,6 +35,8 @@ function getTodayDate() {
 }
 
 export default function ReportForm({ reports, setReports, user, onDone, initialItem }) {
+  // STEP 3: Initialize controlled form state.
+  // If `initialItem` is passed (Edit mode), pre-fill with its values; otherwise start blank (Create mode).
   const [type, setType] = useState(initialItem ? initialItem.type : 'lost');
   const [name, setName] = useState(initialItem ? initialItem.name : '');
   const [category, setCategory] = useState(initialItem ? initialItem.category : '');
@@ -42,12 +46,13 @@ export default function ReportForm({ reports, setReports, user, onDone, initialI
   const [date, setDate] = useState(initialItem ? initialItem.date : getTodayDate());
   const [image, setImage] = useState(initialItem ? initialItem.image : '');
 
+  // STEP 4: Track which fields the user has interacted with (`touched`) so errors don't show prematurely
   const [touched, setTouched] = useState({});
   const [errorMsg, setErrorMsg] = useState('');
 
   const today = getTodayDate();
 
-  // Validation rules
+  // STEP 5: Run validation rules on every render to catch empty fields or future dates
   const errors = {};
   if (!name.trim()) {
     errors.name = 'Item name is required.';
@@ -70,15 +75,18 @@ export default function ReportForm({ reports, setReports, user, onDone, initialI
     errors.date = 'Date cannot be in the future.';
   }
 
+  // STEP 6: Form is valid only when the `errors` object has zero keys
   const isFormValid = Object.keys(errors).length === 0;
 
   function handleBlur(field) {
     setTouched((prev) => ({ ...prev, [field]: true }));
   }
 
+  // STEP 7: Handle form submission for both updating and creating reports
   function handleSubmit(e) {
     e.preventDefault();
 
+    // Mark all fields touched so any remaining errors become visible
     setTouched({
       name: true,
       category: true,
@@ -107,14 +115,14 @@ export default function ReportForm({ reports, setReports, user, onDone, initialI
     };
 
     if (initialItem) {
-      // Update existing report using map
+      // EDIT MODE: Update the matching item immutably using `.map()`
       setReports((prev) =>
         prev.map((item) =>
           item.id === initialItem.id ? { ...item, ...reportData } : item
         )
       );
     } else {
-      // Create new report
+      // CREATE MODE: Build a new report object with default status 'Open' and prepend it to shared state
       const newReport = {
         ...reportData,
         id: `rep-${Date.now()}`,
@@ -125,11 +133,13 @@ export default function ReportForm({ reports, setReports, user, onDone, initialI
       setReports((prev) => [newReport, ...prev]);
     }
 
+    // STEP 8: Navigate back or close edit mode once saved
     if (onDone) {
       onDone();
     }
   }
 
+  // STEP 9: Render controlled inputs, inline validation errors, ImagePreview child, and disabled-guarded submit button
   return (
     <section>
       <h1>{initialItem ? 'Edit report' : 'Report an item'}</h1>
@@ -243,6 +253,7 @@ export default function ReportForm({ reports, setReports, user, onDone, initialI
           )}
         </label>
 
+        {/* Pass image state and setter callback down to reusable ImagePreview */}
         <ImagePreview image={image} onChange={setImage} />
 
         <div className="form-actions">

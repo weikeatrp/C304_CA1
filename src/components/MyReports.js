@@ -1,36 +1,28 @@
 import { useState } from 'react';
-import ReportForm from '../ReportForm/ReportForm';
+import ReportForm from './ReportForm';
 import './reports.css';
 
 export default function MyReports({ reports, setReports, claims = [], user, onSelect, onReport }) {
+  // STEP 1: Local UI state for tracking which item is being edited, pending delete confirmation, or feedback banner
   const [editingItem, setEditingItem] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
-  const [feedback, setFeedback] = useState(null); // { type: 'success' | 'error', text: string }
+  const [feedback, setFeedback] = useState(null);
 
+  // STEP 2: Filter the shared `reports` array so users only see reports they submitted
   const myReports = reports.filter((item) => item.reporterId === user.id);
 
+  // STEP 3: Helper to display a temporary confirmation banner after edits, status updates, or deletions
   const notify = (text, type = 'success') => {
     setFeedback({ text, type });
     setTimeout(() => setFeedback(null), 4000);
   };
 
-  // Check if the item has any linked claims in shared state
+  // STEP 4: Check the shared `claims` array to see if anyone has claimed this item
   const hasClaimHistory = (itemId) => {
     return claims.some((claim) => claim.itemId === itemId || claim.reportId === itemId);
   };
 
-  // Handle saving edits from reused ReportForm
-  const handleUpdateReport = (updatedData) => {
-    setReports((prev) =>
-      prev.map((item) =>
-        item.id === editingItem.id ? { ...item, ...updatedData } : item
-      )
-    );
-    notify(`Updated "${updatedData.name || editingItem.name}".`);
-    setEditingItem(null);
-  };
-
-  // Handle marking an open item as recovered/returned
+  // STEP 5: Mark an item's status as 'Returned' immutably using `.map()`
   const handleMarkRecovered = (item) => {
     setReports((prev) =>
       prev.map((r) => (r.id === item.id ? { ...r, status: 'Returned' } : r))
@@ -38,7 +30,7 @@ export default function MyReports({ reports, setReports, claims = [], user, onSe
     notify(`"${item.name}" marked as Returned.`);
   };
 
-  // Handle deletion (blocked if returned or has claim history)
+  // STEP 6: Delete an eligible report using `.filter()`, blocking items that are Returned or have claims
   const handleDelete = (item) => {
     if (item.status === 'Returned' || hasClaimHistory(item.id)) {
       notify('Reports with claim history or Returned status cannot be deleted.', 'error');
@@ -51,25 +43,25 @@ export default function MyReports({ reports, setReports, claims = [], user, onSe
     notify(`Report for "${item.name}" has been deleted.`);
   };
 
-  // Render ReportForm in edit mode when an item is selected for editing
+  // STEP 7: When the user clicks Edit, reuse `ReportForm` by passing `initialItem={editingItem}`
   if (editingItem) {
     return (
       <section className="my-reports-section">
-        <div className="my-reports-header">
-          <h1>Edit report</h1>
-          <button type="button" className="btn-secondary" onClick={() => setEditingItem(null)}>
-            Back to My reports
-          </button>
-        </div>
         <ReportForm
+          reports={reports}
+          setReports={setReports}
+          user={user}
           initialItem={editingItem}
-          onSubmit={handleUpdateReport}
-          onCancel={() => setEditingItem(null)}
+          onDone={() => {
+            notify(`Updated "${editingItem.name}".`);
+            setEditingItem(null);
+          }}
         />
       </section>
     );
   }
 
+  // STEP 8: Render the user's report list with status badges, edit/recover buttons, and two-step delete confirmation
   return (
     <section className="my-reports-section">
       <div className="my-reports-header">
@@ -124,6 +116,7 @@ export default function MyReports({ reports, setReports, claims = [], user, onSe
                     View details
                   </button>
 
+                  {/* Lock editing and marking recovered once status is 'Returned' */}
                   {!isReturned && (
                     <>
                       <button type="button" onClick={() => setEditingItem(item)}>
@@ -140,6 +133,7 @@ export default function MyReports({ reports, setReports, claims = [], user, onSe
                     </>
                   )}
 
+                  {/* Show lock label if Returned or has claim history; otherwise show two-step delete */}
                   {lockedFromDelete ? (
                     <span
                       className="locked-hint"

@@ -1,6 +1,3 @@
-// Student 3: starter navigation and demo user switch already work.
-// TODO: improve the navbar design and show relevant claim counts.
-
 import { users } from "../data/mockData";
 import "./claims.css";
 
@@ -16,16 +13,16 @@ export default function Navbar({ page, onNavigate, user, onUserChange, reports, 
     { id: "browse", label: "Browse" },
     { id: "report", label: "Report Item" },
     { id: "reports", label: "My Reports" },
-    { id: "claims", label: "Claims" },
+    { id: "claims", label: "Claims" }
   ];
 
   return (
     <header className="navbar">
-      <button className="brand" onClick={() => onNavigate("browse")}>Reclaim</button>
+      <button type="button" className="brand" onClick={() => onNavigate("browse")}>Reclaim</button>
 
       <nav>
         {pages.map((link) => (
-          <button key={link.id} className={page === link.id ? "active" : ""} onClick={() => onNavigate(link.id)}>
+          <button type="button" key={link.id} className={page === link.id ? "active" : ""} onClick={() => onNavigate(link.id)}>
             {link.label}
 
             {link.id === "claims" && pendingCount > 0 && (

@@ -1,8 +1,3 @@
-// Student 3: TODO build My Claims and Claims to Review sections.
-// Use map to update claim/report statuses when approving, rejecting or returning.
-// Only the finder or staff can review a claim; show evidence only to relevant demo users.
-
-
 import { users } from "../data/mockData";
 import "./claims.css";
 
@@ -18,6 +13,8 @@ export default function ClaimManagement({ reports, setReports, claims, setClaims
   const pendingCount = received.filter((claim) => claim.status === "Pending").length;
 
   function reviewClaim(claim, decision) {
+    if (decision !== "Approved" && decision !== "Rejected") return;
+
     const item = reports.find((report) => report.id === claim.reportId);
 
     if (!item || claim.status !== "Pending" || item.status !== "Pending Claim") return;
@@ -25,32 +22,24 @@ export default function ClaimManagement({ reports, setReports, claims, setClaims
     if (item.reporterId !== user.id && user.role !== "Staff") return;
 
     const confirmed = window.confirm(
-      decision === "Approved"
-        ? "Approve this ownership claim?"
-        : "Reject this ownership claim?"
+      decision === "Approved" ? "Approve this ownership claim?" : "Reject this ownership claim?"
     );
 
     if (!confirmed) return;
 
-    const updatedClaims = claims.map((current) => {
-      if (current.id === claim.id) {
-        return { ...current, status: decision };
-      }
+    setClaims((prev) =>
+      prev.map((current) =>
+        current.id === claim.id ? { ...current, status: decision } : current
+      )
+    );
 
-      return current;
-    });
-
-    setClaims(updatedClaims);
-
-    const updatedReports = reports.map((report) => {
-      if (report.id === item.id) {
-        return { ...report, status: decision === "Approved" ? "Approved" : "Open" };
-      }
-
-      return report;
-    });
-
-    setReports(updatedReports);
+    setReports((prev) =>
+      prev.map((report) =>
+        report.id === item.id
+          ? { ...report, status: decision === "Approved" ? "Approved" : "Open" }
+          : report
+      )
+    );
   }
 
   function confirmReturn(claim) {
@@ -64,39 +53,35 @@ export default function ClaimManagement({ reports, setReports, claims, setClaims
 
     if (!confirmed) return;
 
-    const updatedClaims = claims.map((current) => {
-      if (current.id === claim.id) {
-        return { ...current, status: "Returned" };
-      }
+    setClaims((prev) =>
+      prev.map((current) =>
+        current.id === claim.id ? { ...current, status: "Returned" } : current
+      )
+    );
 
-      return current;
-    });
+    setReports((prev) =>
+      prev.map((report) => {
+        if (report.id === item.id) {
+          return { ...report, status: "Returned" };
+        }
 
-    setClaims(updatedClaims);
+        if (
+          report.id === claim.linkedReportId &&
+          report.reporterId === claim.claimantId &&
+          report.type === "Lost" &&
+          report.status === "Open"
+        ) {
+          return { ...report, status: "Returned" };
+        }
 
-    const updatedReports = reports.map((report) => {
-      if (report.id === item.id) {
-        return { ...report, status: "Returned" };
-      }
-
-      if (
-        report.id === claim.linkedReportId &&
-        report.reporterId === claim.claimantId &&
-        report.type === "Lost" &&
-        report.status === "Open"
-      ) {
-        return { ...report, status: "Returned" };
-      }
-
-      return report;
-    });
-
-    setReports(updatedReports);
+        return report;
+      })
+    );
   }
 
   return (
     <section>
-      <h1>Claims & Verification</h1>
+      <h1>Claims &amp; Verification</h1>
       <p className="muted">Track ownership requests and arrange item collection.</p>
 
       <h2>My Claims ({myClaims.length})</h2>
@@ -112,9 +97,7 @@ export default function ClaimManagement({ reports, setReports, claims, setClaims
 
         return (
           <article className="panel claim-card" key={claim.id}>
-            <h3>
-              {item.name} <span className="tag">{claim.status}</span>
-            </h3>
+            <h3>{item.name} <span className="tag">{claim.status}</span></h3>
 
             <p>Submitted: {claim.date}</p>
             <p><strong>Your evidence:</strong> {claim.evidence}</p>
@@ -128,7 +111,7 @@ export default function ClaimManagement({ reports, setReports, claims, setClaims
               <p className="error">Your ownership claim was not approved.</p>
             )}
 
-            {claim.status === "Approved" && (
+            {claim.status === "Approved" && item.status === "Approved" && (
               <div className="private-box">
                 <strong>Arrange collection:</strong> {item.contact || "Visit the Campus Security desk."}
               </div>
@@ -153,9 +136,7 @@ export default function ClaimManagement({ reports, setReports, claims, setClaims
 
         return (
           <article className="panel claim-card" key={claim.id}>
-            <h3>
-              {item.name} <span className="tag">{claim.status}</span>
-            </h3>
+            <h3>{item.name} <span className="tag">{claim.status}</span></h3>
 
             <p>Claimant: {claimant ? claimant.name : "Unknown"}</p>
             <p>Submitted: {claim.date}</p>
@@ -163,7 +144,7 @@ export default function ClaimManagement({ reports, setReports, claims, setClaims
             <div className="evidence-grid">
               <div className="private-box">
                 <strong>Finder's private details</strong>
-                <p>{item.privateDetails}</p>
+                <p>{item.privateDetails || "Verify ownership in person."}</p>
               </div>
 
               <div className="private-box">
@@ -173,16 +154,15 @@ export default function ClaimManagement({ reports, setReports, claims, setClaims
               </div>
             </div>
 
-            {claim.status === "Pending" && (
+            {claim.status === "Pending" && item.status === "Pending Claim" && (
               <div>
                 <p>Compare the details before making a decision.</p>
-
                 <button onClick={() => reviewClaim(claim, "Approved")}>Approve</button>
                 <button className="danger" onClick={() => reviewClaim(claim, "Rejected")}>Reject</button>
               </div>
             )}
 
-            {claim.status === "Approved" && (
+            {claim.status === "Approved" && item.status === "Approved" && (
               <div>
                 <p>Collection contact: {item.contact || "Campus Security desk"}</p>
                 <button onClick={() => confirmReturn(claim)}>Confirm Item Returned</button>
@@ -196,4 +176,3 @@ export default function ClaimManagement({ reports, setReports, claims, setClaims
     </section>
   );
 }
-

@@ -1,6 +1,3 @@
-// Student 3: TODO complete item details and eligibility/contact rules.
-// Do not display privateDetails or contact publicly.
-
 import { useState } from "react";
 import MatchSuggestions from "./MatchSuggestions";
 import ClaimForm from "./ClaimForm";
@@ -11,12 +8,17 @@ export default function ItemDetailModal({ item, reports, setReports, claims, set
 
   const isReviewer = item.reporterId === user.id || user.role === "Staff";
 
-  const canClaim = item.type === "Found" && item.status === "Open" && !isReviewer;
+  const hasActiveClaim = claims.some((claim) =>
+    claim.reportId === item.id &&
+    (claim.status === "Pending" || claim.status === "Approved")
+  );
 
-  const approvedClaim = claims.find(
-    (claim) => claim.reportId === item.id &&
-      claim.claimantId === user.id &&
-      claim.status === "Approved"
+  const canClaim = item.type === "Found" && item.status === "Open" && !isReviewer && !hasActiveClaim;
+
+  const approvedClaim = claims.find((claim) =>
+    claim.reportId === item.id &&
+    claim.claimantId === user.id &&
+    claim.status === "Approved"
   );
 
   return (
@@ -29,9 +31,7 @@ export default function ItemDetailModal({ item, reports, setReports, claims, set
           <button autoFocus className="secondary" onClick={onClose}>Close ×</button>
         </div>
 
-        {item.image && (
-          <img className="detail-image" src={item.image} alt={item.name} />
-        )}
+        {item.image && <img className="detail-image" src={item.image} alt={item.name} />}
 
         <p>
           <span className="tag">{item.type}</span>
@@ -50,12 +50,12 @@ export default function ItemDetailModal({ item, reports, setReports, claims, set
         {item.type === "Found" && isReviewer && (
           <div className="private-box">
             <strong>Private verification details</strong>
-            <p>{item.privateDetails}</p>
+            <p>{item.privateDetails || "Verify ownership in person."}</p>
             <p>Collection contact: {item.contact || "Not provided"}</p>
           </div>
         )}
 
-        {approvedClaim && (
+        {approvedClaim && item.status === "Approved" && (
           <div className="private-box">
             <strong>Collection contact:</strong> {item.contact || "Campus Security desk"}
           </div>
@@ -68,11 +68,8 @@ export default function ItemDetailModal({ item, reports, setReports, claims, set
         {item.type === "Found" && !canClaim && (
           <div>
             <p className="muted">
-              {isReviewer
-                ? "Review ownership requests in Claims."
-                : "This item is not currently available to claim."}
+              {isReviewer ? "Review ownership requests in Claims." : "This item is not currently available to claim."}
             </p>
-
             <button className="secondary" onClick={onClaims}>Go to Claims</button>
           </div>
         )}

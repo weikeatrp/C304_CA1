@@ -1,173 +1,180 @@
-import { useState } from 'react';
-import ReportForm from './ReportForm';
-import './reports.css';
+import { useState } from "react";
+import ReportForm from "./ReportForm";
+import "./reports.css";
 
 export default function MyReports({ reports, setReports, claims = [], user, onSelect, onReport }) {
-  // STEP 1: Local UI state for tracking which item is being edited, pending delete confirmation, or feedback banner
   const [editingItem, setEditingItem] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
-  // STEP 2: Filter the shared `reports` array so users only see reports they submitted
   const myReports = reports.filter((item) => item.reporterId === user.id);
 
-  // STEP 3: Helper to display a temporary confirmation banner after edits, status updates, or deletions
-  const notify = (text, type = 'success') => {
+  function notify(text, type = "success") {
     setFeedback({ text, type });
-    setTimeout(() => setFeedback(null), 4000);
-  };
+  }
 
-  // STEP 4: Check the shared `claims` array to see if anyone has claimed this item
-  const hasClaimHistory = (itemId) => {
-    return claims.some((claim) => claim.itemId === itemId || claim.reportId === itemId);
-  };
+  function hasClaimHistory(itemId) {
+    return claims.some((claim) => claim.reportId === itemId || claim.linkedReportId === itemId);
+  }
 
-  // STEP 5: Mark an item's status as 'Returned' immutably using `.map()`
-  const handleMarkRecovered = (item) => {
-    setReports((prev) =>
-      prev.map((r) => (r.id === item.id ? { ...r, status: 'Returned' } : r))
+  function hasActiveClaim(itemId) {
+    return claims.some((claim) =>
+      (claim.reportId === itemId || claim.linkedReportId === itemId) &&
+      (claim.status === "Pending" || claim.status === "Approved")
     );
-    notify(`"${item.name}" marked as Returned.`);
-  };
+  }
 
-  // STEP 6: Delete an eligible report using `.filter()`, blocking items that are Returned or have claims
-  const handleDelete = (item) => {
-    if (item.status === 'Returned' || hasClaimHistory(item.id)) {
-      notify('Reports with claim history or Returned status cannot be deleted.', 'error');
+  function canManage(item) {
+    return item.reporterId === user.id && item.status === "Open" && !hasActiveClaim(item.id);
+  }
+
+  function canDelete(item) {
+    return canManage(item) && !hasClaimHistory(item.id);
+  }
+
+  function handleMarkRecovered(item) {
+    if (!canManage(item)) {
+      notify("Complete active claims through Claim Management.", "error");
+      return;
+    }
+
+    if (!window.confirm("Confirm that this item has already been recovered or returned outside the app?")) return;
+
+    setReports((prev) =>
+      prev.map((report) => report.id === item.id ? { ...report, status: "Returned" } : report)
+    );
+
+    setConfirmDeleteId(null);
+    notify(`"${item.name}" marked as Returned.`);
+  }
+
+  function handleDelete(item) {
+    if (!canDelete(item)) {
+      notify("This report cannot be deleted because it is resolved or has claim history.", "error");
       setConfirmDeleteId(null);
       return;
     }
 
-    setReports((prev) => prev.filter((r) => r.id !== item.id));
+    setReports((prev) => prev.filter((report) => report.id !== item.id));
     setConfirmDeleteId(null);
     notify(`Report for "${item.name}" has been deleted.`);
-  };
+  }
 
-  // STEP 7: When the user clicks Edit, reuse `ReportForm` by passing `initialItem={editingItem}`
+  function handleEdit(item) {
+    if (!canManage(item)) {
+      notify("This report cannot currently be edited.", "error");
+      return;
+    }
+
+    setConfirmDeleteId(null);
+    setEditingItem(item);
+  }
+
   if (editingItem) {
+    const currentItem = reports.find((report) => report.id === editingItem.id);
+
+    if (!currentItem || !canManage(currentItem)) {
+      return (
+        <section className="my-reports-section">
+          <h1>Report unavailable</h1>
+          <p>This report cannot currently be edited.</p>
+          <button type="button" className="secondary" onClick={() => setEditingItem(null)}>Back to My reports</button>
+        </section>
+      );
+    }
+
     return (
       <section className="my-reports-section">
+        <button type="button" className="secondary" onClick={() => setEditingItem(null)}>Back to My reports</button>
+
         <ReportForm
+          key={currentItem.id}
           reports={reports}
           setReports={setReports}
+          claims={claims}
           user={user}
-          initialItem={editingItem}
-          onDone={() => {
-            notify(`Updated "${editingItem.name}".`);
-            setEditingItem(null);
-          }}
+          initialItem={currentItem}
+          onDone={() => setEditingItem(null)}
+          onSaved={(name) => notify(`Updated "${name}".`)}
         />
       </section>
     );
   }
 
-  // STEP 8: Render the user's report list with status badges, edit/recover buttons, and two-step delete confirmation
   return (
     <section className="my-reports-section">
       <div className="my-reports-header">
-        <h1>My reports</h1>
-        <button type="button" className="btn-primary" onClick={onReport}>
-          New report
-        </button>
+        <div>
+          <h1>My reports</h1>
+          <p className="muted">Manage and track your lost and found reports.</p>
+        </div>
+        <button type="button" className="btn-primary" onClick={onReport}>New report</button>
       </div>
 
       {feedback && (
         <div className={`feedback-banner ${feedback.type}`} role="status">
           <span>{feedback.text}</span>
-          <button type="button" onClick={() => setFeedback(null)} aria-label="Dismiss">
-            ✕
-          </button>
+          <button type="button" className="secondary" onClick={() => setFeedback(null)} aria-label="Dismiss message">×</button>
         </div>
       )}
 
       {myReports.length === 0 ? (
         <div className="panel empty-state">
           <p>No reports yet.</p>
-          <button type="button" className="btn-primary" onClick={onReport}>
-            Create your first report
-          </button>
+          <button type="button" className="btn-primary" onClick={onReport}>Create your first report</button>
         </div>
       ) : (
         <div className="reports-grid">
           {myReports.map((item) => {
-            const isReturned = item.status === 'Returned';
-            const lockedFromDelete = isReturned || hasClaimHistory(item.id);
+            const editable = canManage(item);
+            const deletable = canDelete(item);
             const isConfirming = confirmDeleteId === item.id;
 
             return (
               <article key={item.id} className="panel report-card">
                 <div className="report-card-main">
+                  {item.image && <img src={item.image} alt={item.name} className="report-card-image" />}
+
                   <div>
                     <h3>{item.name}</h3>
                     <p className="report-meta">
-                      <span className={`badge type-${item.type}`}>{item.type}</span>
-                      {' · '}
-                      <span className={`badge status-${item.status.toLowerCase().replace(/\s+/g, '-')}`}>
-                        {item.status}
-                      </span>
-                      {item.date && ` · ${item.date}`}
-                      {item.location && ` · ${item.location}`}
+                      <span className="tag">{item.type}</span>
+                      <span className="tag">{item.status}</span>
                     </p>
+                    <p><strong>Category:</strong> {item.category}</p>
+                    <p><strong>Colour:</strong> {item.colour}</p>
+                    <p><strong>Location:</strong> {item.location}</p>
+                    <p><strong>Date:</strong> {item.date}</p>
                   </div>
                 </div>
 
                 <div className="report-card-actions">
-                  <button type="button" onClick={() => onSelect(item.id)}>
-                    View details
-                  </button>
+                  <button type="button" className="secondary" onClick={() => onSelect(item.id)}>View details</button>
 
-                  {/* Lock editing and marking recovered once status is 'Returned' */}
-                  {!isReturned && (
+                  {editable && (
                     <>
-                      <button type="button" onClick={() => setEditingItem(item)}>
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        className="btn-recovered"
-                        onClick={() => handleMarkRecovered(item)}
-                      >
-                        Mark recovered
-                      </button>
+                      <button type="button" className="secondary" onClick={() => handleEdit(item)}>Edit</button>
+                      <button type="button" className="btn-recovered" onClick={() => handleMarkRecovered(item)}>Mark recovered</button>
                     </>
                   )}
 
-                  {/* Show lock label if Returned or has claim history; otherwise show two-step delete */}
-                  {lockedFromDelete ? (
-                    <span
-                      className="locked-hint"
-                      title={
-                        isReturned
-                          ? 'Returned reports are archived'
-                          : 'Cannot delete reports with existing claim history'
-                      }
-                    >
-                      {isReturned ? 'Archived' : 'Claim active'}
-                    </span>
-                  ) : isConfirming ? (
-                    <span className="confirm-inline">
-                      <span>Delete?</span>
-                      <button
-                        type="button"
-                        className="btn-danger"
-                        onClick={() => handleDelete(item)}
-                      >
-                        Yes
-                      </button>
-                      <button type="button" onClick={() => setConfirmDeleteId(null)}>
-                        No
-                      </button>
-                    </span>
+                  {deletable && (isConfirming ? (
+                    <div className="confirm-inline">
+                      <span>Delete report?</span>
+                      <button type="button" className="btn-danger" onClick={() => handleDelete(item)}>Yes</button>
+                      <button type="button" className="secondary" onClick={() => setConfirmDeleteId(null)}>No</button>
+                    </div>
                   ) : (
-                    <button
-                      type="button"
-                      className="btn-danger-outline"
-                      onClick={() => setConfirmDeleteId(item.id)}
-                    >
-                      Delete
-                    </button>
+                    <button type="button" className="btn-danger-outline" onClick={() => setConfirmDeleteId(item.id)}>Delete</button>
+                  ))}
+
+                  {!editable && (
+                    <span className="locked-hint">
+                      {item.status === "Returned" ? "Archived report" : "Manage active claim in Claims"}
+                    </span>
                   )}
+
+                  {editable && !deletable && <span className="locked-hint">Claim history retained</span>}
                 </div>
               </article>
             );
